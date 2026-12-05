@@ -696,8 +696,8 @@ function fetchCase(id, progress) {
     if (!grab.moved && Math.abs(e.clientX - grab.px) < 3) return;
     grab.moved = true; moveTo(xAt(e) + grab.off);
   };
-  const end = () => { grab = null; ln.classList.remove('drag'); if (tourDrag) { tourDrag = false; if (step >= 0) place(); } };
-  ln.onpointerup = e => { if (grab && !grab.moved) moveTo(xAt(e)); const adv = grab?.moved && step >= 0 && TOUR[step].hit === 'drag'; end(); if (adv) { step++; place(true); draw(); } };
+  const end = () => { const adv = grab?.moved && step >= 0 && TOUR[step].hit === 'drag'; grab = null; ln.classList.remove('drag'); if (tourDrag) { tourDrag = false; if (step >= 0) place(); } if (adv) { step++; place(true); draw(); } };
+  ln.onpointerup = e => { if (grab && !grab.moved) moveTo(xAt(e)); end(); };
   ln.onpointercancel = ln.onlostpointercapture = end;
   addEventListener('pointerup', end); addEventListener('blur', end);
   }
@@ -732,13 +732,12 @@ const zoomOnly = () => { const z = panels[0].zooms[0].c, ln = panels[0].line; re
 const roadOnly = () => { const el = panels[0].line; return { hidden: el.hidden, scrollIntoView: o => el.scrollIntoView(o), getBoundingClientRect: () => { const b = el.getBoundingClientRect(), q = b.height / el.clientHeight, X = m => b.left + 3 * q + m / L * (b.width - 6 * q), h = WINS[0] / 2; return { left: X(0), right: X(L), top: b.top + 31 * q, bottom: b.top + 97 * q }; } }; };
 const TOUR = [
   { els: () => [$('tabD')], point: () => bD.find(([d]) => d === '2200')[1], hit: 'd2200', up: true, done: () => sel.d === '2200', text: 'Here you can choose the traffic demand. Click 2200+550 to see the heaviest traffic.' },
-  { els: () => [rows[0].M], lock: true, text: 'Choose what the top road shows. At MPR 0%, it shows HDV-only traffic.' },
-  { els: () => [rows[0].M], point: () => rows[0].bM.find(([m]) => m === '080')[1], hit: 'm080-0', done: () => rows[0].m === '080', text: 'Click MPR 80% to view mixed traffic with 80% CAVs.' },
-  { els: () => [rows[0].W], point: () => rows[0].bW.find(([w]) => w === 'mobil')[1], hit: 'mobil-0', done: () => rows[0].way === 'mobil',
-    text: 'CAVs are currently using Ours. Click MOBIL to switch to it.' },
-  { els: () => [rows[0].K], text: 'With MOBIL, you can also select the politeness factor p.' },
+  { els: () => [rows[0].M], point: () => rows[0].bM.find(([m]) => m === '080')[1], hit: 'm080-0', done: () => rows[0].m === '080', text: 'This sets the CAV market penetration rate (MPR). At 0%, traffic is HDV-only. Click MPR 80% to add CAVs to the traffic.' },
+  { els: () => [rows[0].W], lock: true, text: 'Now mixed traffic is shown using Ours for CAVs.' },
   { els: () => tourDrag ? [roadOnly(), zoomOnly()] : [roadOnly()], hit: 'drag', enter: () => { draw(); if (spinning) return; spinning = true; const spin = () => { if (step < 0 || TOUR[step]?.hit !== 'drag') { spinning = false; return draw(); } if (!playing) draw(); requestAnimationFrame(spin); }; requestAnimationFrame(spin); }, mark: () => { const b = panels[0].line.getBoundingClientRect(), q = b.width / panels[0].line.clientWidth, x = b.left + 3 * q + cx / L * (b.width - 6 * q); return { left: x - 1, width: 2, top: b.top, bottom: b.bottom }; }, done: () => explored, text: 'Drag the pink box to explore a different section below.' },
-  { els: () => [...panels[1].own.children].filter(e => !e.hidden), lock: true, text: 'You can configure the bottom road the same way for comparison.' },
+  { els: () => [...panels[1].own.children].filter(e => !e.hidden), point: () => rows[1].bW.find(([w]) => w === 'mobil')[1], hit: 'mobil-1', done: () => rows[1].way === 'mobil',
+    text: 'Configure this view the same way to compare. Click MOBIL to switch CAVs to it.' },
+  { els: () => [rows[1].K], text: 'With MOBIL, you can also select the politeness factor p.' },
   { els: () => [...document.querySelector('#legend > div').children].filter(e => !e.classList.contains('br')), text: 'You can also use these shortcuts to control playback and navigation.' },
 ];
 let step = -1, hit = '', prevStep = -1, tourDrag = false, spinning = false, explored = false;
