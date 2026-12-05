@@ -99,10 +99,10 @@
   nav button { border:1px solid #d4d4d4; background:#fff; color:var(--ink); border-radius:6px; cursor:pointer; }
   nav button[aria-pressed=true] { background:var(--ink); color:#fff; border-color:var(--ink); }
   #tabD, #tabM { gap:8px; }
-  #tabD span, #tabM span { color:var(--ink); font-size:20px; font-weight:700; margin-right:6px; }
+  #tabD span, #tabM span { color:var(--ink); font-size:20px; font-weight:400; margin-right:6px; }
   #tabD small { font-size:15px; font-weight:400; }
   #tabD button .pl { position:relative; top:-2px; font:inherit; font-size:15px; color:inherit; margin:0; }
-  #tabD button, #tabM button { font-size:18px; font-weight:600; padding:6px 19px 8px 17px; border:1.5px solid #8a8a8a; border-radius:8px; }
+  #tabD button, #tabM button { font-size:18px; font-weight:400; padding:5.5px 19px 8.5px 17px; border:1.5px solid #8a8a8a; border-radius:8px; }
   #tabD button:hover, #tabM button:hover { background:#efefef; }
   #tabD button[aria-pressed=true], #tabM button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); }
   nav button:disabled { color:#b5b5b5; background:#f6f6f6; cursor:default; }
@@ -114,10 +114,10 @@
   .loading #wait { display:flex; }
   #wait i { width:44px; height:44px; box-sizing:border-box; border:4px solid #d4d4d4; border-top-color:var(--ink); border-radius:50%; animation:spin .8s linear infinite; }
   #wait.failed i { display:none; }
-  #pct { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; }
+  #pct { font-size:15px; font-weight:400; font-variant-numeric:tabular-nums; }
   @keyframes spin { to { transform:rotate(360deg); } }
   .zoom { width:calc(100% + 20px); margin:14px 0 0 -20px; }
-  .line { touch-action:none; }
+  .line { touch-action:none; margin-left:-3px; width:calc(100% + 6px); }
   .line.band { cursor:grab; }
   .line.drag { cursor:grabbing; }
   .panel + .panel { margin-top:14px; }
@@ -135,6 +135,7 @@
   #legend .br { flex-basis:100%; height:0; }
   #legend span { margin-right:14px; }
   #legend canvas + span { margin-left:6px; }
+  #legend div > span { position:relative; top:-1.5px; }
   #legend kbd + span, #legend i + span { margin-left:2px; }
   #legend canvas { width:36px; height:22px; }
   #legend kbd { display:inline-block; min-width:14px; padding:0 7px; border:1px solid #c4c4c4; border-bottom-width:2px; border-radius:6px; font:inherit; font-size:12px; text-align:center; }
@@ -147,7 +148,8 @@
   #tour[hidden] { display:none; }
   #tour .blk { position:absolute; pointer-events:auto; cursor:default; }
   #hole { position:absolute; border-radius:8px; box-shadow:0 0 0 9999px rgba(0,0,0,.45); pointer-events:none; transition-property:left, top, width, height; transition-duration:.3s; }
-  #hand { position:absolute; width:36px; height:38px; pointer-events:none; }
+  #hand { position:absolute; width:36px; height:38px; pointer-events:none; transition:opacity .3s; }
+  #tour.dragging #coach, #tour.dragging #hand { opacity:0; pointer-events:none; }
   .tgt { position:relative; overflow:hidden; }
   .tgt::after { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(110deg, transparent 30%, rgba(255,255,255,.95) 45%, rgba(255,111,173,.45) 50%, rgba(255,255,255,.95) 55%, transparent 70%); background-size:250% 100%; animation:shine 1.6s ease-in-out infinite; }
   @keyframes shine { 0% { background-position:130% 0; } 60%, 100% { background-position:-30% 0; } }
@@ -155,7 +157,7 @@
   #hand[hidden] { display:none; }
   #hand svg { display:block; animation:float .6s linear infinite alternate; }
   @keyframes float { 0% { transform:translateY(-3px); } 100% { transform:translateY(-10px); } }
-  #coach { pointer-events:auto; position:absolute; width:300px; padding:12px 14px; border-radius:10px; background:#fff; color:var(--ink); font:15px/1.45 "Comic Sans MS", "Comic Sans", ComicNeue, sans-serif; transition-property:left, top; transition-duration:.3s; }
+  #coach { pointer-events:auto; position:absolute; width:300px; padding:12px 14px; border-radius:10px; background:#fff; color:var(--ink); font:15px/1.45 "Comic Sans MS", "Comic Sans", ComicNeue, sans-serif; transition-property:left, top, opacity; transition-duration:.3s; }
   #coach p { margin:0 0 10px; }
   #coach .row { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; min-height:28px; }
   #tourStep { color:var(--ink2); font-size:12px; text-align:center; }
@@ -173,8 +175,8 @@
   #tourBack { justify-self:start; background:#efefef; color:var(--ink); }
   #guide { width:min(420px, calc(100vw - 80px)); padding:24px 28px; border:0; border-radius:16px; color:var(--ink); font:15px/1.5 "Comic Sans MS", "Comic Sans", ComicNeue, sans-serif; }
   #guide::backdrop { background:rgba(0,0,0,.35); }
-  #guide h2 { margin:0 0 12px; font-size:20px; }
-  #guide h3 { margin:16px 0 6px; font-size:15px; }
+  #guide h2 { margin:0 0 12px; font-size:20px; font-weight:400; }
+  #guide h3 { margin:16px 0 6px; font-size:15px; font-weight:400; }
   #guide dl { display:grid; grid-template-columns:76px 1fr; gap:8px 14px; align-items:center; margin:0; }
   #guide dt, #guide dd { margin:0; }
   #guide dt { text-align:center; }
@@ -267,14 +269,14 @@ const AUX = [[3000, 3500, 'on'], [9500, 10000, 'off']];
 const FILL = ['#FFEB80', '#6CD5FF', '#E7A1F4'], LCFILL = ['#B3AB80', '#78A2B3', '#A98DAE'], HATCH = ['#FCF3D6', '#D8F0FB', '#F8E6FC'],
   ARROW = '#808080', TILT = 25 * Math.PI / 180;
 const SPD = 'c7003ccc0032d10028d30023d32730d52c32d83233dd3d35e14838e6533aeb5e3dec693ded743eee7f3eef8a3ef29a41f4ab45f7bb48facb4bfddc4efee450f7e551f0e651d4eb54b8f0579cf55a74f0534ceb4c4ce2554cda5e4dc9714eb8844ea6964e95a84f84bb5073cd5062e05757d65e4dcc6542c16c37b76025b25b1cb05513ae4f169648197d421c653c1e4c3521342f241b'.match(/.{6}/g).map(c => '#' + c);
-const V0 = 55, V1 = 115, SEC = 100, HALF = 7;
+const V0 = 55, V1 = 123, SEC = 100, HALF = 7;
 const spdCol = v => SPD[Math.max(0, Math.min(SPD.length - 1, Math.floor((v - V0) / (V1 - V0) * SPD.length)))];
 let hinted = false;
 let tipAcc = 0, tipSince = 0, tipTimer = 0, tipFading = false;
 const hintDone = () => { hinted = true; clearTimeout(tipTimer); $('ctip').hidden = true; };
 const tipShow = () => { const t = $('ctip'); if (!t.hidden) return; t.hidden = false; tipSince = performance.now(); tipTimer = setTimeout(tipFade, Math.max(0, 5000 - tipAcc)); };
 const tipHide = () => { const t = $('ctip'); if (t.hidden || hinted) return; tipAcc += performance.now() - tipSince; clearTimeout(tipTimer); t.hidden = true; };
-const tipFade = () => { hinted = tipFading = true; const t = $('ctip'); t.classList.add('fade'); setTimeout(() => { tipFading = false; t.hidden = true; t.classList.remove('fade'); }, 800); };
+const tipFade = () => { hinted = tipFading = true; clearTimeout(tipTimer); const t = $('ctip'); t.classList.add('fade'); setTimeout(() => { tipFading = false; t.hidden = true; t.classList.remove('fade'); }, 800); };
 const tipAt = (t, e) => { const dp = devicePixelRatio || 1; t.style.left = Math.round((e.clientX + 12) * dp) / dp + 'px'; t.style.top = Math.round((e.clientY - 6) * dp) / dp + 'px'; };
 const inLanes = (c, W, e) => { const r = c.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * c.clientHeight, lh = LW * (c.clientWidth - 20) / W; return y >= 4 && y <= 4 + (LANES + 1) * lh; };
 const panels = [0, 1].map(() => {
@@ -282,7 +284,7 @@ const panels = [0, 1].map(() => {
   const own = document.createElement('nav'); own.className = 'own'; own.hidden = true;
   el.className = 'panel'; el.hidden = true; line.className = 'line'; const body = document.createElement('div');
   body.append(line); el.append(own, body); $('panels').append(el);
-  for (const W of WINS) { const c = document.createElement('canvas'); c.className = 'zoom'; c.onclick = e => { if (inLanes(c, W, e) && D && !loading) { hintDone(); toggle(!playing); } };
+  for (const W of WINS) { const c = document.createElement('canvas'); c.className = 'zoom'; c.onclick = e => { if (inLanes(c, W, e) && D && !loading) { if (!$('ctip').hidden && !tipFading) tipFade(); else hinted = true; toggle(!playing); } };
     c.onpointermove = e => { if (tipFading) { tipAt($('ctip'), e); return; } if (!D || hinted) return; const t = $('ctip'); if (inLanes(c, W, e)) { t.innerHTML = 'Click to <span class="u1">pause/play</span>'; const dp = devicePixelRatio || 1; t.style.left = Math.round((e.clientX + 12) * dp) / dp + 'px'; t.style.top = Math.round((e.clientY - 6) * dp) / dp + 'px'; tipShow(); } else tipHide(); };
     c.onpointerleave = tipHide; body.append(c); zooms.push({ W, c }); }
   return { el, body, own, line, zooms, id: '', name: '', D: null };
@@ -460,7 +462,7 @@ function colorbar(g, right, y) {
   SPD.forEach((c, i) => { g.fillStyle = c; g.fillRect(x + i * w / SPD.length, y, w / SPD.length + .5, h); });
   g.fillStyle = SPD[0]; g.beginPath(); g.moveTo(x + .5, y); g.lineTo(x - 8, y + h / 2); g.lineTo(x + .5, y + h); g.fill();
   const f = g.font; g.font = '10px CMSans, sans-serif';
-  g.fillStyle = '#000'; g.textAlign = 'center'; for (let v = 60; v <= 110; v += 10) g.fillText(v, X(v), y + h + 12);
+  g.fillStyle = '#000'; g.textAlign = 'center'; for (let v = 60; v <= 120; v += 10) g.fillText(v, X(v), y + h + 12);
   g.font = f;
   g.textAlign = 'right'; g.fillText('Mean speed (km/h)', x - 16, y + h); g.textAlign = 'left';
 }
@@ -481,10 +483,10 @@ function panel(P) {
   cars = D ? at(t) : [];
   if (/_p\d/.test(P.id)) for (const c of cars) c.cav *= 2;
   {
-    const LH = 10, top = 34, [g, w] = ctx(P.line, top + 7 * LH + 27), sx = w / L;
+    const LH = 10, top = 34, [g, w0] = ctx(P.line, top + 7 * LH + 27), w = w0 - 6, sx = w / L; g.translate(3, 0);
     const ZOOMC = '#FF5992', box = W => [Math.max(0, cx - W / 2) * sx, (Math.min(L, cx + W / 2) - Math.max(0, cx - W / 2)) * sx];
     g.fillStyle = ZOOMC; g.globalAlpha = .13;
-    for (const W of WINS) { const [x, d] = box(W); g.fillRect(x, top - 3, d, 6 * LH + 6); }
+    for (const W of WINS) { const [x, d] = box(W); g.fillRect(x, top - 5, d, 6 * LH + 8); }
     g.globalAlpha = 1;
     if (D) sections(g, top, sx, LH);
     road(g, 0, L, top, sx, LH);
@@ -498,7 +500,10 @@ function panel(P) {
       g.fillStyle = PLATE[/hdv/.test(P.id) ? 0 : /ours/.test(P.id) ? 1 : 2]; g.strokeStyle = '#000'; g.lineWidth = 1; g.fillRect(.5, 1.5, pw, 19); g.strokeRect(.5, 1.5, pw, 19);
       g.fillStyle = '#000'; g.fillText(P.name, 10.5, 15.5);
     }
-    { const [x, d] = box(WINS[0]); g.strokeStyle = ZOOMC; g.lineWidth = 2; g.beginPath(); g.roundRect(x, top - 3, d, 6 * LH + 6, 3); g.stroke(); }
+    { const [x, d] = box(WINS[0]), hl = P === panels[0] && step >= 0 && TOUR[step]?.hit === 'drag'; g.strokeStyle = ZOOMC; g.lineWidth = 2.5; g.beginPath(); g.roundRect(x, top - 5, d, 6 * LH + 8, 3); g.stroke(); g.shadowBlur = 0;
+      if (hl) { const bh = 6 * LH + 8, ph = (performance.now() % 1600) / 960; if (ph < 1) { const [gx, gd] = [x, d], vx = .45, vy = .9, s0 = -24 + (.5 - .5 * Math.cos(Math.PI * ph)) * (bh + 48), c0 = gx + gd / 2, c1 = top - 5 + s0, gr = g.createLinearGradient(c0 - vx * 14, c1 - vy * 14, c0 + vx * 14, c1 + vy * 14);
+        gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.strokeStyle = gr; g.lineWidth = 2.5; g.beginPath(); g.roundRect(gx, top - 5, gd, bh, 3); g.stroke(); } } }
   }
   for (const { W, c: z } of P.zooms) {
     const N = 20, full = z.clientWidth - N, [g] = ctx(z, 6.4 * LW * full / W + 8), w = full;
@@ -525,7 +530,7 @@ $('rate').value = Math.log(1.5) / Math.log(50); $('rate').oninput = showRate; sh
 $('rate').onpointermove = e => {
   const r = $('rate').getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left - 2.5 * ZH) / (r.width - 5 * ZH)));
   $('rate').style.setProperty('--h', f);
-  $('rtip').innerHTML = '<span class="u1">' + fmtRate(50 ** f).replace(/^(\d)(?=\d)/, '<span style="letter-spacing:.75px">$1</span>') + '×</span>'; $('rtip').style.left = `${e.clientX / ZH}px`; $('rtip').style.top = `${(r.top - 6) / ZH}px`; $('rtip').hidden = false;
+  $('rtip').innerHTML = '<span class="u1">' + fmtRate(50 ** f).replace(/^(\d)(?=\d)/, '<span style="letter-spacing:.75px">$1</span>') + '×</span>'; $('rtip').style.left = `${e.clientX / ZH}px`; $('rtip').style.top = `${(r.top - 3 * ZH) / ZH}px`; $('rtip').hidden = false;
 };
 $('rate').onpointerleave = () => { $('rtip').hidden = true; $('rate').style.setProperty('--h', 0); };
 const setRate = r => { $('rate').value = Math.log(Math.max(1, Math.min(50, Math.round(r * 1e3) / 1e3))) / Math.log(50); showRate(); };
@@ -634,7 +639,7 @@ function pick(m, k, d = sel.d) {
   const want = hdv ? [rows[0].way && [rowKey(rows[0]), ''], rows[1].way && [rowKey(rows[1]), '']] : [[key(m, 'ours'), 'Ours'], [key(m, k), caseName(k)]];
   const my = ++token;
   loading = true; clearTimeout(slow);
-  slow = setTimeout(() => { if (my === token && loading) { document.body.classList.add('loading'); $('clock').textContent = 'Loading'; } }, 2000);
+  slow = setTimeout(() => { if (my === token && loading) { document.body.classList.add('loading'); $('clock').textContent = 'Loading'; } }, 1000);
   const part = {}, show = () => { const a = Object.values(part); if (my === token) $('pct').textContent = `${Math.floor(100 * a.reduce((x, y) => x + y, 0) / (a.length || 1))}%`; };
   const start = id => { part[id] = 0; return fetchCase(id, x => { part[id] = x; show(); }); };
   $('wait').className = ''; $('pct').textContent = '0%';
@@ -647,7 +652,7 @@ function pick(m, k, d = sel.d) {
     if (first && D) {
       first = false;
       const ln = panels.find(q => !q.el.hidden && q.D)?.line, r = $('seek').getBoundingClientRect();
-      if (ln) { const b = ln.getBoundingClientRect(), px = b.left + cx / L * b.width, f = Math.max(0, Math.min(1, (px - r.left - 5 * ZH) / (r.width - 10 * ZH))); t = Math.round(f * (D.nf - 1) * 10) / 10; draw(); }
+      if (ln) { const b = ln.getBoundingClientRect(), qz = b.width / ln.clientWidth, px = b.left + 3 * qz + cx / L * (b.width - 6 * qz), f = Math.max(0, Math.min(1, (px - r.left - 5 * ZH) / (r.width - 10 * ZH))); t = Math.round(f * (D.nf - 1) * 10) / 10; draw(); }
       toggle(true); tour();
     }
   }, () => { if (my === token) { clearTimeout(slow); document.body.classList.add('loading'); $('clock').textContent = $('pct').textContent = 'No data'; $('wait').className = 'failed'; } });
@@ -673,7 +678,7 @@ function fetchCase(id, progress) {
   };
   $('seek').onpointerleave = () => { $('tip').hidden = true; $('s1').firstChild.style.width = $('s2').firstChild.style.width = '0'; };
   for (const { line: ln } of panels) {
-  const xAt = e => { const r = ln.getBoundingClientRect(); return (e.clientX - r.left) / r.width * L; };
+  const xAt = e => { const r = ln.getBoundingClientRect(), q = r.width / ln.clientWidth; return (e.clientX - r.left - 3 * q) / (r.width - 6 * q) * L; };
   const inBand = e => { const y = e.clientY - ln.getBoundingClientRect().top; return y >= 30 && y <= 98; };
   const moveTo = x => { cx = clampX(x); draw(); };
   let grab = null;
@@ -683,6 +688,7 @@ function fetchCase(id, progress) {
     ln.setPointerCapture(e.pointerId); ln.classList.add('drag');
     grab = { off: inside ? cx - x : 0, px: e.clientX, moved: !inside };
     if (!inside) moveTo(x);
+    if (step >= 0 && TOUR[step].hit === 'drag') { tourDrag = true; place(); }
   };
   ln.onpointermove = e => {
     if (!grab) { ln.classList.toggle('band', !!D && inBand(e)); return; }
@@ -690,8 +696,8 @@ function fetchCase(id, progress) {
     if (!grab.moved && Math.abs(e.clientX - grab.px) < 3) return;
     grab.moved = true; moveTo(xAt(e) + grab.off);
   };
-  const end = () => { grab = null; ln.classList.remove('drag'); };
-  ln.onpointerup = e => { if (grab && !grab.moved) moveTo(xAt(e)); end(); };
+  const end = () => { grab = null; ln.classList.remove('drag'); if (tourDrag) { tourDrag = false; if (step >= 0) place(); } };
+  ln.onpointerup = e => { if (grab && !grab.moved) moveTo(xAt(e)); const adv = grab?.moved && step >= 0 && TOUR[step].hit === 'drag'; end(); if (adv) { step++; place(true); draw(); } };
   ln.onpointercancel = ln.onlostpointercapture = end;
   addEventListener('pointerup', end); addEventListener('blur', end);
   }
@@ -722,6 +728,8 @@ function fetchCase(id, progress) {
   G.onclick = e => { const b = G.getBoundingClientRect(); if (e.target === G && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) shut(); };
   G.onclose = () => { if (resume && D && !playing) toggle(true); };
 }
+const zoomOnly = () => { const z = panels[0].zooms[0].c, ln = panels[0].line; return { hidden: z.hidden, scrollIntoView: o => z.scrollIntoView(o), getBoundingClientRect: () => { const b = z.getBoundingClientRect(), qz = b.height / z.clientHeight, ql = ln.getBoundingClientRect().height / ln.clientHeight, lh = LW * (z.clientWidth - 20) / WINS[0]; return { left: b.left, right: b.right, top: b.top, bottom: b.top + (4 + 6 * lh) * qz + 3 * ql }; } }; };
+const roadOnly = () => { const el = panels[0].line; return { hidden: el.hidden, scrollIntoView: o => el.scrollIntoView(o), getBoundingClientRect: () => { const b = el.getBoundingClientRect(), q = b.height / el.clientHeight, X = m => b.left + 3 * q + m / L * (b.width - 6 * q), h = WINS[0] / 2; return { left: X(0), right: X(L), top: b.top + 31 * q, bottom: b.top + 97 * q }; } }; };
 const TOUR = [
   { els: () => [$('tabD')], point: () => bD.find(([d]) => d === '2200')[1], hit: 'd2200', up: true, done: () => sel.d === '2200', text: 'Here you can choose the traffic demand. Click 2200+550 to see the heaviest traffic.' },
   { els: () => [rows[0].M], lock: true, text: 'Choose what the top road shows. At MPR 0%, it shows HDV-only traffic.' },
@@ -729,10 +737,11 @@ const TOUR = [
   { els: () => [rows[0].W], point: () => rows[0].bW.find(([w]) => w === 'mobil')[1], hit: 'mobil-0', done: () => rows[0].way === 'mobil',
     text: 'CAVs are currently using Ours. Click MOBIL to switch to it.' },
   { els: () => [rows[0].K], text: 'With MOBIL, you can also select the politeness factor p.' },
+  { els: () => tourDrag ? [roadOnly(), zoomOnly()] : [roadOnly()], hit: 'drag', enter: () => { draw(); if (spinning) return; spinning = true; const spin = () => { if (step < 0 || TOUR[step]?.hit !== 'drag') { spinning = false; return draw(); } if (!playing) draw(); requestAnimationFrame(spin); }; requestAnimationFrame(spin); }, mark: () => { const b = panels[0].line.getBoundingClientRect(), q = b.width / panels[0].line.clientWidth, x = b.left + 3 * q + cx / L * (b.width - 6 * q); return { left: x - 1, width: 2, top: b.top, bottom: b.bottom }; }, done: () => explored, text: 'Drag the pink box to explore a different section below.' },
   { els: () => [...panels[1].own.children].filter(e => !e.hidden), lock: true, text: 'You can configure the bottom road the same way for comparison.' },
-  { els: () => [...document.querySelector('#legend > div').children].filter(e => !e.classList.contains('br')), text: 'Here are the keyboard and mouse controls.' },
+  { els: () => [...document.querySelector('#legend > div').children].filter(e => !e.classList.contains('br')), text: 'You can also use these shortcuts to control playback and navigation.' },
 ];
-let step = -1, hit = '', prevStep = -1;
+let step = -1, hit = '', prevStep = -1, tourDrag = false, spinning = false, explored = false;
 function tour() {
   step = 0; $('tour').classList.remove('fading'); $('tour').hidden = false; document.documentElement.classList.add('touring');
   const M = [$('hole'), $('coach')]; M.forEach(e => e.style.transition = 'none');
@@ -743,6 +752,7 @@ function place(go) {
   while (step < TOUR.length && (TOUR[step].skip?.() || !TOUR[step].els().some(e => !e.hidden))) step++;
   if (step >= TOUR.length) return endTour();
   const T = TOUR[step], els = T.els().filter(e => !e.hidden);
+  if (step !== prevStep) T.enter?.();
   if (go) els[0].scrollIntoView({ block: 'nearest' });
   const rs = els.map(e => e.getBoundingClientRect()), P = 6;
   const r = { left: Math.min(...rs.map(q => q.left)) - P, top: Math.min(...rs.map(q => q.top)) - P, right: Math.max(...rs.map(q => q.right)) + P, bottom: Math.max(...rs.map(q => q.bottom)) + P };
@@ -754,17 +764,19 @@ function place(go) {
   else if (q) R.push([r.left, r.top, r.right - r.left, q.top - r.top], [r.left, q.bottom, r.right - r.left, r.bottom - q.bottom], [r.left, q.top, q.left - r.left, q.height], [q.right, q.top, r.right - q.right, q.height]);
   const B = document.querySelectorAll('#tour .blk');
   B.forEach((el, j) => { const [x, y, w, h] = R[j] || [0, 0, 0, 0]; Object.assign(el.style, { left: Math.max(0, x) + ox + 'px', top: Math.max(0, y) + oy + 'px', width: px(w), height: px(h) }); });
+  $('tour').classList.toggle('dragging', tourDrag);
+  if (tourDrag) return;
   $('tourText').textContent = T.text; $('tourStep').textContent = `${step + 1} / ${TOUR.length}`;
   $('tourNext').textContent = step === TOUR.length - 1 ? 'Done' : 'Next'; $('tourNext').disabled = !!T.hit && !T.done?.();
   prevStep = step; $('tourBack').classList.toggle('off', step === first0());
-  const pt = T.point?.().getBoundingClientRect();
+  const pt = T.point?.().getBoundingClientRect() || T.mark?.();
   const C = $('coach'), H = $('hand'), S = $('tourSkip'); for (const e of [C, H, S]) e.style.zoom = Z < 1 ? Z : '';
   const cw = C.offsetWidth * Z, ch = C.offsetHeight * Z, hx = pt ? pt.left + pt.width / 2 : Math.min(r.right - 24, r.left + 48);
   const gap = 12, below = r.bottom + gap + ch < innerHeight;
   C.style.left = (Math.max(12, Math.min(innerWidth - cw - 12, r.left)) + ox) / Z + 'px';
   const hd = below && !T.up;
   C.style.top = ((below ? r.bottom + gap : r.top - gap - ch) + oy) / Z + 'px';
-  H.style.left = (hx - 18 * Z + ox) / Z + 'px'; H.style.top = ((hd ? r.top - 40 * Z : r.bottom + 2) + oy) / Z + 'px'; H.classList.toggle('down', hd); H.hidden = !T.point;
+  H.style.left = (hx - 18 * Z + ox) / Z + 'px'; H.style.top = ((hd ? r.top - (T.mark ? 44 : 40) * Z : r.bottom + 2) + oy) / Z + 'px'; H.classList.toggle('down', hd); H.hidden = !pt;
   const G = $('legend').getBoundingClientRect(), K1 = document.querySelector('#legend .br + kbd').getBoundingClientRect(), K3 = document.querySelector('#legend i').getBoundingClientRect(), sw = .32 * G.width;
   Object.assign(S.style, { left: (G.right - sw + ox) / Z + 'px', width: sw / Z + 'px', top: (K1.top + oy) / Z + 'px', height: (K3.bottom - K1.top) / Z + 'px' });
   document.querySelectorAll('.tgt').forEach(e => e.classList.remove('tgt')); T.point?.().classList.add('tgt');
@@ -783,6 +795,8 @@ addEventListener('keydown', e => {
   e.preventDefault(); e.stopImmediatePropagation();
 }, true);
 Promise.all(['12px CMSans', '13px Heros'].map(f => document.fonts.load(f))).then(() => { fit(); draw(); });
+for (const q of panels) { q.el.hidden = false; q.own.hidden = false; }
+fit(); for (const q of panels) { D = null; panel(q); }
 pick(sel.m, sel.k);
 </script>
 </body>
