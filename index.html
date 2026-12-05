@@ -269,7 +269,7 @@ const AUX = [[3000, 3500, 'on'], [9500, 10000, 'off']];
 const FILL = ['#FFEB80', '#6CD5FF', '#E7A1F4'], LCFILL = ['#B3AB80', '#78A2B3', '#A98DAE'], HATCH = ['#FCF3D6', '#D8F0FB', '#F8E6FC'],
   ARROW = '#808080', TILT = 25 * Math.PI / 180;
 const SPD = 'c7003ccc0032d10028d30023d32730d52c32d83233dd3d35e14838e6533aeb5e3dec693ded743eee7f3eef8a3ef29a41f4ab45f7bb48facb4bfddc4efee450f7e551f0e651d4eb54b8f0579cf55a74f0534ceb4c4ce2554cda5e4dc9714eb8844ea6964e95a84f84bb5073cd5062e05757d65e4dcc6542c16c37b76025b25b1cb05513ae4f169648197d421c653c1e4c3521342f241b'.match(/.{6}/g).map(c => '#' + c);
-const V0 = 55, V1 = 123, SEC = 100, HALF = 7;
+const V0 = 55, V1 = 123, SEC = 100, HALF = 2;
 const spdCol = v => SPD[Math.max(0, Math.min(SPD.length - 1, Math.floor((v - V0) / (V1 - V0) * SPD.length)))];
 let hinted = false;
 let tipAcc = 0, tipSince = 0, tipTimer = 0, tipFading = false;
@@ -454,7 +454,7 @@ function sections(g, top, sx, h) {
   const ext = Math.max(.8, .0605 * h) / 2;
   for (let l = 0; l < LANES; l++) for (let i = 0; i < n; i++) {
     const a = px(i * SEC * sx), b = px((i + 1) * SEC * sx), v = V[l * n + i];
-    g.fillStyle = spdCol(v >= 0 ? v : V1); g.fillRect(a, top + l * h, b - a, h + (l === LANES - 1 ? ext : 0));
+    g.fillStyle = v >= 0 ? spdCol(v) : '#fff'; g.fillRect(a, top + l * h, b - a, h + (l === LANES - 1 ? ext : 0));
   }
 }
 function colorbar(g, right, y) {
