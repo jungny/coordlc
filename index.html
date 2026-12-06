@@ -284,12 +284,25 @@ const panels = [0, 1].map(() => {
   const own = document.createElement('nav'); own.className = 'own'; own.hidden = true;
   el.className = 'panel'; el.hidden = true; line.className = 'line'; const body = document.createElement('div');
   body.append(line); el.append(own, body); $('panels').append(el);
-  for (const W of WINS) { const c = document.createElement('canvas'); c.className = 'zoom'; c.onclick = e => { if (inLanes(c, W, e) && D && !loading) { if (!$('ctip').hidden && !tipFading) tipFade(); else hinted = true; toggle(!playing); } };
-    c.onpointermove = e => { if (tipFading) { tipAt($('ctip'), e); return; } if (!D || hinted) return; const t = $('ctip'); if (inLanes(c, W, e)) { t.innerHTML = 'Click to <span class="u1">pause/play</span>'; const dp = devicePixelRatio || 1; t.style.left = Math.round((e.clientX + 12) * dp) / dp + 'px'; t.style.top = Math.round((e.clientY - 6) * dp) / dp + 'px'; tipShow(); } else tipHide(); };
+  for (const W of WINS) { const c = document.createElement('canvas'); c.className = 'zoom'; c.onclick = e => { if (inLanes(c, W, e) && D && !loading) { const P = panels.find(q => q.zooms.some(z => z.c === c)), car = carAt(P, c, W, e); if (!$('ctip').hidden && !tipFading) tipFade(); else hinted = true; if (!car) return toggle(!playing); follow = follow && follow.P === P && follow.id === car.id ? null : { P, id: car.id, from: cx, t0: performance.now() }; const tick = () => { draw(); if (follow && performance.now() - follow.t0 < 450) requestAnimationFrame(tick); }; tick(); } };
+    c.onpointermove = e => { if (tipFading) { tipAt($('ctip'), e); return; } if (!D || hinted) return; const t = $('ctip'); if (inLanes(c, W, e)) { t.innerHTML = 'Click a vehicle to <span class="u1">follow it</span>'; const dp = devicePixelRatio || 1; t.style.left = Math.round((e.clientX + 12) * dp) / dp + 'px'; t.style.top = Math.round((e.clientY - 6) * dp) / dp + 'px'; tipShow(); } else tipHide(); };
     c.onpointerleave = tipHide; body.append(c); zooms.push({ W, c }); }
   return { el, body, own, line, zooms, id: '', name: '', D: null };
 });
-let D, loading = false, t = 1740, playing = false, last = 0, cx = 7500, cars = [];
+let D, loading = false, t = 1740, playing = false, last = 0, cx = 7500, cars = [], follow = null;
+function carAt(P, c, W, e) {
+  if (!P?.D) return null;
+  const r = c.getBoundingClientRect(), q = r.width / c.clientWidth, mx = (e.clientX - r.left) / q, my = (e.clientY - r.top) / q;
+  const N = 20, sx = (c.clientWidth - N) / W, lh = LW * sx, m = lh / LW, x0 = cx - W / 2, top = 4;
+  const s = D; D = P.D; const list = at(t); D = s;
+  let best = null, bd = Infinity;
+  for (const v of list) {
+    const dx = mx - (N + (v.x - x0) * sx), dy = my - (top + (LANES + .5) * lh - v.y * m);
+    if (Math.abs(dx) > CAR * sx / 2 + 4 || Math.abs(dy) > CARW * m / 2 + 4) continue;
+    const d = dx * dx + dy * dy; if (d < bd) { bd = d; best = v; }
+  }
+  return best;
+}
 async function load(b64, progress) {
   progress(.5);
   const raw = new Uint8Array(b64.length / 4 * 3 - (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0)), STEP = 1 << 20;
@@ -376,7 +389,7 @@ function laneNo(g, n, px, py, h) {
   const k = .757 * h / 1000; g.save(); g.translate(px - 514 * k, py + h / 2 + 339 * k); g.scale(k, -k); g.fillStyle = '#000'; g.fill(DIGIT[n - 1]); g.restore();
 }
 const PLATE = ['#FFEC86', '#A7E6FF', '#E7A1F4'];
-function car(g, px, py, len, wid, lc, cav) {
+function car(g, px, py, len, wid, lc, cav, col) {
   g.save(); g.translate(px, py); if (lc) g.rotate(-lc * TILT);
   const e = .0554 * len;
   if (lc) {
@@ -386,9 +399,10 @@ function car(g, px, py, len, wid, lc, cav) {
     g.beginPath(); g.moveTo(h + .37 * len, 0); g.lineTo(h + .17 * len, .13 * len); g.lineTo(h + .17 * len, -.13 * len); g.fill();
   }
   g.beginPath(); g.roundRect(-len / 2 + e / 2, -wid / 2 + e / 2, len - e, wid - e, .0886 * len);
-  g.fillStyle = (lc ? LCFILL : FILL)[cav]; g.fill();
+  const dim = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .4 + 128 * .6).toString(16).padStart(2, '0')).join('');
+  g.fillStyle = col ? (lc ? dim(col) : col) : (lc ? LCFILL : FILL)[cav]; g.fill();
   if (lc) {
-    g.save(); g.clip(); g.strokeStyle = HATCH[cav];
+    g.save(); g.clip(); g.strokeStyle = col || HATCH[cav];
     if (cav) { g.lineWidth = .0517 * len; for (let k = -5; k <= 5; k++) { const x = k * .1318 * len; g.beginPath(); g.moveTo(x, -wid); g.lineTo(x, wid); g.stroke(); } }
     else { g.lineWidth = .0931 * len; for (let k = -1; k <= 1; k++) { const y = k * .1412 * len; g.beginPath(); g.moveTo(-len, y); g.lineTo(len, y); g.stroke(); } }
     g.restore();
@@ -429,7 +443,8 @@ function road(g, x0, x1, top, sx, h) {
 function vehicles(g, list, x0, top, sx, h) {
   const k = LW * sx / h, m = h / LW;
   g.save(); g.scale(k, 1);
-  for (const c of list) car(g, (c.x - x0) * m, top + (LANES + .5) * h - c.y * m, CAR * m, CARW * m, c.lc, c.cav);
+  const r = devicePixelRatio || 1;
+  for (const c of list) car(g, (c.x - x0) * m, Math.round((top + (LANES + .5) * h - c.y * m) * r) / r, CAR * m, CARW * m, c.lc, c.cav);
   g.restore();
 }
 function boxes(g, list, x0, top, sx, h) {
@@ -468,6 +483,7 @@ function colorbar(g, right, y) {
 }
 function draw() {
   if (loading) return;
+  if (follow) { if (!follow.P.D || follow.P.el.hidden) follow = null; else { const s = D; D = follow.P.D; const v = at(t).find(q => q.id === follow.id); D = s; if (v) { const k = Math.min(1, (performance.now() - follow.t0) / 450), e = k < 1 ? 1 - (1 - k) ** 3 : 1; cx = clampX(follow.from + (v.x - follow.from) * e); } else follow = null; } }
   const main = panels.find(p => p.D)?.D || null;
   for (const p of panels) if (!p.el.hidden) { D = p.D; panel(p); }
   D = main;
@@ -514,7 +530,15 @@ function panel(P) {
     for (const [a, b] of AUX) if (a < x0 + W && b > x0) laneNo(g, LANES + 1, Math.max(0, (a - x0) * sx) - 6, top + LANES * lh, lh);
     g.beginPath(); g.rect(0, 0, w, z.clientHeight); g.clip();
     road(g, x0, x0 + W, top, sx, lh);
+    const fv = follow?.P === P && cars.find(q => q.id === follow.id), fpath = () => { const m = lh / LW, bw = CAR * sx + 6, bh = CARW * m + 6, r = devicePixelRatio || 1, hh = Math.round(bh * r / 2) / r, yc = Math.round((top + (LANES + .5) * lh - fv.y * m) * r) / r; g.save(); g.translate((fv.x - x0) * sx, yc); if (fv.lc) g.rotate(-fv.lc * TILT); g.beginPath(); g.roundRect(-bw / 2, -hh, bw, 2 * hh, 3); g.restore(); };
+    let fc = '#FF5992';
+    if (fv) { fpath(); g.fillStyle = fc; g.globalAlpha = .13; g.fill(); g.globalAlpha = 1; }
     vehicles(g, cars.filter(c => c.x > x0 - 15 && c.x < x0 + W + 15), x0, top, sx, lh);
+    if (fv) {
+      const ln = Math.floor(LANES + .5 - fv.y / LW), n = L / SEC, sv = ln >= 0 && ln < LANES && fv.x >= 0 && fv.x < L ? cellSpeeds(Math.round(t))[ln * n + Math.floor(fv.x / SEC)] : NaN;
+      if (sv >= 0) { const m = lh / LW, r = devicePixelRatio || 1; car(g, (fv.x - x0) * sx, Math.round((top + (LANES + .5) * lh - fv.y * m) * r) / r, CAR * m, CARW * m, fv.lc, fv.cav, spdCol(sv)); }
+      fpath(); g.strokeStyle = fc; g.lineWidth = 2; g.stroke();
+    }
     const bot = top + LANES * lh, ew = Math.max(.8, .0605 * lh); g.fillStyle = '#fff';
     for (const [a, b, s2] of AUX) {
       if (s2 === 'off') { const X = (b - x0) * sx; if (X < w) g.fillRect(X, bot + ew / 2, w - X + 1, 1.6 * lh); }
@@ -549,7 +573,7 @@ const STEP = { time: [.1, 1, 120, 300], zoom: [10, 100, 3000, 0], rate: [.1, 1, 
 const timeHeld = () => held && KEYS[heldKey][1] === 'time';
 const jump = d => { t = Math.max(0, Math.min(D.nf - 1, Math.round((t + d) * 1000) / 1000)); draw(); };
 const clampX = x => Math.max(WINS[0] / 2, Math.min(L - WINS[0] / 2, x));
-const nudge = d => { cx = clampX(cx + d); draw(); };
+const nudge = d => { follow = null; cx = clampX(cx + d); draw(); };
 const move = (what, d) => what === 'rate' ? setRate(rate() + d) : (what === 'time' ? jump : nudge)(d);
 function hold(now) {
   const dt = Math.min(.1, (now - heldLast) / 1000); heldLast = now;
@@ -646,7 +670,7 @@ function pick(m, k, d = sel.d) {
   const got = {};
   Promise.all(want.map(w => w && w[0]).map(id => id && (got[id] ||= panels.find(p => p.id === id && p.D)?.D || start(id)))).then(ds => {
     if (my !== token) return;
-    panels.forEach((p, i) => { [p.id, p.name] = want[i] || ['', '']; p.D = ds[i] || null; p.el.hidden = !p.D && !hdv; p.body.classList.toggle('empty', !p.D); p.own.hidden = !i && !hdv; }); fit();
+    follow = null; panels.forEach((p, i) => { [p.id, p.name] = want[i] || ['', '']; p.D = ds[i] || null; p.el.hidden = !p.D && !hdv; p.body.classList.toggle('empty', !p.D); p.own.hidden = !i && !hdv; }); fit();
     D = ds.find(Boolean) || null; loading = false; clearTimeout(slow); document.body.classList.remove('loading'); if (D) $('seek').max = D.nf - 1; draw();
     if (step >= 0) { if (hit && TOUR[step].hit === hit) step++; hit = ''; place(true); }
     if (first && D) {
@@ -680,7 +704,7 @@ function fetchCase(id, progress) {
   for (const { line: ln } of panels) {
   const xAt = e => { const r = ln.getBoundingClientRect(), q = r.width / ln.clientWidth; return (e.clientX - r.left - 3 * q) / (r.width - 6 * q) * L; };
   const inBand = e => { const y = e.clientY - ln.getBoundingClientRect().top; return y >= 30 && y <= 98; };
-  const moveTo = x => { cx = clampX(x); draw(); };
+  const moveTo = x => { follow = null; cx = clampX(x); draw(); };
   let grab = null;
   ln.onpointerdown = e => {
     if (e.button || !D || !inBand(e)) return;
@@ -738,7 +762,7 @@ const TOUR = [
   { els: () => [...panels[1].own.children].filter(e => !e.hidden), point: () => rows[1].bW.find(([w]) => w === 'mobil')[1], hit: 'mobil-1', done: () => rows[1].way === 'mobil',
     text: 'Configure this view the same way to compare. Click MOBIL to switch CAVs to it.' },
   { els: () => [rows[1].K], text: 'With MOBIL, you can also select the politeness factor p.' },
-  { els: () => [...document.querySelector('#legend > div').children].filter(e => !e.classList.contains('br')), text: 'You can also use these shortcuts to control playback and navigation.' },
+  { els: () => [...document.querySelector('#legend > div').children].filter(e => !e.classList.contains('br')), text: 'Here are the shortcuts to control playback and navigation.' },
 ];
 let step = -1, hit = '', prevStep = -1, tourDrag = false, spinning = false, explored = false;
 function tour() {
